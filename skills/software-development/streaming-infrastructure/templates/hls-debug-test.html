@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universe Player Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #e0e0e0;
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+
+    /* Header */
+    .header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px 0; border-bottom: 1px solid #1a1a2e; margin-bottom: 24px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; color: #fff; }
+    .header .badge {
+      background: #1a1a2e; color: #6c6cff; padding: 2px 10px;
+      border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+
+    /* Player section */
+    .player-section {
+      background: #111120; border-radius: 16px; overflow: hidden;
+      border: 1px solid #1a1a2e; margin-bottom: 24px;
+    }
+    .player-section video {
+      width: 100%; display: block; background: #000;
+      max-height: 540px;
+    }
+    .player-info {
+      padding: 16px 20px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .player-info .title { font-size: 15px; font-weight: 600; color: #fff; }
+    .player-info .title span { color: #888; font-weight: 400; font-size: 13px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    }
+    .status.idle { background: #1a1a2e; color: #888; }
+    .status.loading { background: #0f3460; color: #6cb4ff; }
+    .status.playing { background: #065f46; color: #6ee7b7; }
+    .status.error { background: #7f1d1d; color: #fca5a5; }
+    .status.buffering { background: #713f12; color: #fcd34d; }
+    .status-ticker { font-size: 12px; color: #666; }
+
+    /* Seek test controls */
+    .seek-controls {
+      padding: 12px 20px; border-top: 1px solid #1a1a2e;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .seek-controls button {
+      background: #1a1a3e; color: #bbb; border: 1px solid #2a2a4e;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; transition: all .15s;
+    }
+    .seek-controls button:hover { background: #2a2a5e; color: #fff; }
+    .seek-controls button.primary { background: #3b3b8e; color: #fff; border-color: #5c5cbf; }
+    .seek-controls button.primary:hover { background: #4c4caf; }
+    .seek-controls .seek-label { font-size: 12px; color: #666; margin-left: 8px; }
+    .seek-controls .seek-result { font-size: 12px; color: #6ee7b7; margin-left: 4px; }
+
+    /* Video list */
+    .section-title {
+      font-size: 16px; font-weight: 600; color: #fff;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .count { font-size: 12px; color: #666; font-weight: 400; }
+    .video-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .video-card {
+      background: #111120; border: 1px solid #1a1a2e; border-radius: 12px;
+      padding: 14px 16px; cursor: pointer; transition: all .15s;
+    }
+    .video-card:hover { border-color: #3b3b8e; background: #151530; }
+    .video-card.active { border-color: #6c6cff; background: #1a1a3e; }
+    .video-card .name {
+      font-size: 13px; font-weight: 500; color: #ddd;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .video-card .meta {
+      display: flex; gap: 8px; margin-top: 6px; font-size: 11px;
+    }
+    .video-card .tag {
+      display: inline-block; padding: 1px 6px; border-radius: 4px;
+      font-size: 10px; font-weight: 600;
+    }
+    .tag.hls { background: #0f3460; color: #6cb4ff; }
+    .tag.mp4 { background: #2d1b69; color: #a78bfa; }
+    .tag.size { background: #1a1a2e; color: #888; }
+    .tag.segments { background: #065f46; color: #6ee7b7; }
+
+    .empty { color: #555; text-align: center; padding: 40px; font-size: 14px; }
+
+    /* Progress bar for seek test */
+    .progress-container {
+      padding: 0 20px 12px;
+    }
+    .progress-bar {
+      width: 100%; height: 4px; background: #1a1a2e; border-radius: 2px;
+      position: relative; cursor: pointer;
+    }
+    .progress-bar .fill {
+      height: 100%; background: linear-gradient(90deg, #6c6cff, #a78bfa);
+      border-radius: 2px; width: 0%; transition: width .2s;
+    }
+    .progress-bar .thumb {
+      position: absolute; top: -4px; width: 12px; height: 12px;
+      background: #fff; border-radius: 50%; transform: translateX(-50%);
+      display: none;
+    }
+    .progress-bar:hover .thumb { display: block; }
+
+    /* Logs */
+    .log-section { margin-top: 16px; }
+    .log-section summary {
+      cursor: pointer; font-size: 13px; color: #555; padding: 4px 0;
+    }
+    .log-section summary:hover { color: #888; }
+    .log-box {
+      background: #0a0a0f; border: 1px solid #1a1a2e; border-radius: 8px;
+      padding: 12px; max-height: 200px; overflow-y: auto; font-family: 'Courier New', monospace;
+      font-size: 11px; line-height: 1.6; color: #888;
+    }
+    .log-box .log-entry { display: flex; gap: 8px; }
+    .log-box .log-time { color: #444; white-space: nowrap; }
+    .log-box .log-ok { color: #6ee7b7; }
+    .log-box .log-err { color: #fca5a5; }
+    .log-box .log-info { color: #93c5fd; }
+    .log-box .log-warn { color: #fcd34d; }
+
+    @media (max-width: 600px) {
+      .container { padding: 12px; }
+      .video-list { grid-template-columns: 1fr; }
+      .player-info { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>🎬 Universe Player</h1>
+    <span class="badge">HLS Test</span>
+  </div>
+
+  <!-- Player -->
+  <div class="player-section" id="playerSection">
+    <video id="video" controls autoplay muted playsinline></video>
+    <div class="player-info">
+      <div class="title" id="videoTitle">
+        영상을 선택하세요 <span>— 좌측 목록에서 클릭</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="statusBadge" class="status idle">⏸ 대기 중</span>
+        <span id="ticker" class="status-ticker"></span>
+      </div>
+    </div>
+    <!-- Seek test -->
+    <div class="seek-controls">
+      <span style="font-size:12px;color:#888;font-weight:500;">⏩ Seek Test</span>
+      <button onclick="seekTo(10)">10s</button>
+      <button onclick="seekTo(30)">30s</button>
+      <button onclick="seekTo(60)">1m</button>
+      <button onclick="seekTo(120)">2m</button>
+      <button onclick="seekTo(300)">5m</button>
+      <button onclick="seekTo(600)" class="primary">10m</button>
+      <button onclick="seekToPosition()">입력</button>
+      <input id="seekInput" type="number" min="0" placeholder="초" style="width:60px;padding:4px 8px;background:#1a1a2e;border:1px solid #2a2a4e;border-radius:6px;color:#fff;font-size:12px;">
+      <span class="seek-label">⏱ <span id="currentTime">0:00</span> / <span id="duration">0:00</span></span>
+      <span id="seekResult" class="seek-result"></span>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar" onclick="seekFromBar(event)">
+        <div class="fill" id="progressFill"></div>
+        <div class="thumb" id="progressThumb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HLS Videos -->
+  <div class="section-title">
+    📺 HLS 스트림 <span class="count" id="hlsCount"></span>
+  </div>
+  <div class="video-list" id="hlsList"></div>
+
+  <!-- MP4 Videos -->
+  <div class="section-title">
+    🎞 MP4 직접 재생 <span class="count" id="mp4Count"></span>
+  </div>
+  <div class="video-list" id="mp4List"></div>
+
+  <!-- Logs -->
+  <div class="log-section">
+    <details>
+      <summary>📋 디버그 로그</summary>
+      <div class="log-box" id="logBox"></div>
+    </details>
+  </div>
+</div>
+
+<script>
+/* ====== Logger ====== */
+const logBox = document.getElementById('logBox');
+function log(msg, type = 'info') {
+  const t = new Date().toLocaleTimeString();
+  const cls = type === 'ok' ? 'log-ok' : type === 'err' ? 'log-err' : type === 'warn' ? 'log-warn' : 'log-info';
+  logBox.innerHTML += `<div class="log-entry"><span class="log-time">[${t}]</span><span class="${cls}">${msg}</span></div>`;
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* ====== Video data — EDIT THIS LIST for your server ====== */
+const hlsVideos = [
+  { name: '심우면 연리리_E11 HLS test', path: '/hls/test/playlist.m3u8', type: 'hls' },
+];
+
+const mp4Videos = [
+  { name: '심우면_연리리_E11_720p', path: '/s3/videos/심우면_연리리_E11_720p.mp4' },
+];
+
+/* ====== Player ====== */
+const video = document.getElementById('video');
+const statusBadge = document.getElementById('statusBadge');
+const videoTitle = document.getElementById('videoTitle');
+const ticker = document.getElementById('ticker');
+const seekResult = document.getElementById('seekResult');
+const currentTimeEl = document.getElementById('currentTime');
+const durationEl = document.getElementById('duration');
+const progressFill = document.getElementById('progressFill');
+const progressThumb = document.getElementById('progressThumb');
+
+let currentHls = null;
+
+function setStatus(text, cls) {
+  statusBadge.className = 'status ' + cls;
+  statusBadge.textContent = text;
+}
+
+function formatTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+}
+
+function updateTime() {
+  currentTimeEl.textContent = formatTime(video.currentTime);
+  durationEl.textContent = formatTime(video.duration);
+  const pct = video.duration ? (video.currentTime / video.duration * 100) : 0;
+  progressFill.style.width = pct + '%';
+  progressThumb.style.left = pct + '%';
+}
+
+video.addEventListener('timeupdate', updateTime);
+video.addEventListener('loadedmetadata', updateTime);
+video.addEventListener('seeked', () => {
+  seekResult.textContent = '✅ ' + formatTime(video.currentTime) + ' 이동 완료';
+  setTimeout(() => seekResult.textContent = '', 3000);
+  setStatus('▶️ 재생 중', 'playing');
+  log(`Seek → ${formatTime(video.currentTime)} ✅`, 'ok');
+});
+video.addEventListener('waiting', () => {
+  setStatus('⏳ 버퍼링', 'buffering');
+  log('버퍼링...', 'warn');
+});
+video.addEventListener('canplay', () => { setStatus('▶️ 재생 중', 'playing'); });
+video.addEventListener('playing', () => {
+  ticker.textContent = `📶 ${Math.round(video.buffered.length > 0 ? (video.buffered.end(video.buffered.length-1) - video.currentTime) : 0)}s buffered`;
+});
+
+function seekTo(sec) {
+  if (!video.duration) return;
+  video.currentTime = Math.min(sec, video.duration - 1);
+  seekResult.textContent = `⏩ ${formatTime(sec)}로 이동 중...`;
+  setStatus('⏳ 시크 중', 'loading');
+  log(`Seek → ${formatTime(sec)} (${sec}s)`, 'info');
+}
+
+function seekToPosition() {
+  const input = document.getElementById('seekInput');
+  const val = parseInt(input.value);
+  if (!isNaN(val) && val >= 0) seekTo(val);
+}
+
+function seekFromBar(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (video.duration) video.currentTime = pct * video.duration;
+}
+
+/* ====== Load video ====== */
+function loadVideo(item) {
+  log(`Loading: ${item.name} (${item.path})`, 'info');
+  setStatus('⏳ 로딩 중...', 'loading');
+  videoTitle.innerHTML = item.name;
+
+  if (currentHls) { currentHls.destroy(); currentHls = null; }
+  video.removeAttribute('src');
+  video.load();
+
+  const isHls = item.path.endsWith('.m3u8') || item.type === 'hls';
+
+  if (isHls && Hls.isSupported()) {
+    const hls = new Hls({ debug: false });
+    currentHls = hls;
+    hls.loadSource(item.path);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      log(`HLS manifest loaded: ${item.path}`, 'ok');
+      setStatus('▶️ 재생 중', 'playing');
+      video.play().catch(e => log('autoplay blocked: ' + e.message, 'warn'));
+    });
+    hls.on(Hls.Events.LEVEL_LOADED, (ev, data) => {
+      log(`HLS level ${data.level} loaded — ${data.details.totalduration}s`, 'ok');
+    });
+    hls.on(Hls.Events.ERROR, (ev, data) => {
+      if (data.fatal) {
+        setStatus('❌ HLS 오류', 'error');
+        log(`FATAL: ${data.type} — ${data.details}`, 'err');
+      }
+    });
+  } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = item.path;
+    log('Native HLS (Safari)', 'info');
+  } else if (isHls) {
+    setStatus('❌ HLS 미지원 브라우저', 'error');
+    log('HLS not supported — try MP4 fallback', 'err');
+  } else {
+    video.src = item.path;
+    log(`MP4 direct: ${item.path}`, 'ok');
+  }
+}
+
+/* ====== Render video list ====== */
+function renderList(containerId, items) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  items.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    card.innerHTML = `
+      <div class="name">${item.name}</div>
+      <div class="meta">
+        ${item.type === 'hls' || item.path.endsWith('.m3u8') ? '<span class="tag hls">HLS</span>' : '<span class="tag mp4">MP4</span>'}
+      </div>
+    `;
+    card.onclick = () => {
+      document.querySelectorAll('.video-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      loadVideo(item);
+    };
+    container.appendChild(card);
+  });
+}
+
+document.getElementById('hlsCount').textContent = `(${hlsVideos.length})`;
+document.getElementById('mp4Count').textContent = `(${mp4Videos.length})`;
+renderList('hlsList', hlsVideos);
+renderList('mp4List', mp4Videos);
+
+// Load first by default
+if (hlsVideos.length > 0) loadVideo(hlsVideos[0]);
+else if (mp4Videos.length > 0) loadVideo(mp4Videos[0]);
+
+log('🎬 Player ready!', 'ok');
+log(`📺 ${hlsVideos.length} HLS, ${mp4Videos.length} MP4 available`, 'info');
+</script>
+</body>
+</html>

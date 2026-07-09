@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KBIZ Hub — iOS 홈화면 (Privseai)</title>
+<style>
+:root {
+  --bg-1: #fef01b;
+  --bg-2: #f9d423;
+  --bg-3: #ffe082;
+  --bg-4: #fff8e1;
+  --text: #3e2723;
+  --text-dim: #5d4037;
+  --text-muted: #8d6e63;
+  --label: #4e342e;
+  --glass: rgba(255,255,255,0.6);
+  --glass-heavy: rgba(255,255,255,0.8);
+  --glass-border: rgba(255,255,255,0.7);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: linear-gradient(180deg, var(--bg-1), var(--bg-2) 40%, var(--bg-3) 70%, var(--bg-4));
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.iphone-frame {
+  width: 390px; height: 844px; background: transparent; border-radius: 56px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 0 3px #1c1c1e, 0 0 0 6px #3a3a3c, 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.1) inset;
+  flex-shrink: 0;
+}
+@media (max-width: 420px) {
+  body { padding: 0; }
+  .iphone-frame { width: 100%; height: 100vh; border-radius: 0; box-shadow: none; }
+}
+.screen { width: 100%; height: 100%; background: linear-gradient(180deg, var(--bg-1), var(--bg-2) 40%, var(--bg-3) 70%, var(--bg-4)); position: relative; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.dynamic-island { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 126px; height: 36px; background: #000; border-radius: 20px; z-index: 50; }
+.status-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 32px 0; height: 56px; color: var(--text); font-weight: 600; font-size: 15px; position: relative; z-index: 40; }
+.status-bar .time { font-weight: 700; font-size: 17px; letter-spacing: 0.3px; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons svg { display: block; }
+.clock-area { text-align: center; padding: 40px 0 8px; }
+.clock-area .time-display { font-size: 72px; font-weight: 200; letter-spacing: -3px; color: var(--text); line-height: 1; }
+.clock-area .date-display { font-size: 16px; color: var(--text-dim); font-weight: 500; margin-top: 2px; }
+.search-wrap { padding: 12px 20px 6px; }
+.search-bar { display: flex; align-items: center; gap: 10px; background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px 16px; cursor: pointer; text-decoration: none; }
+.search-bar svg { flex-shrink: 0; opacity: 0.5; }
+.search-bar span { font-size: 17px; color: var(--text-muted); font-weight: 400; }
+.widgets { padding: 4px 16px 12px; display: flex; gap: 10px; }
+.widget-card { flex: 1; background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px; cursor: pointer; text-decoration: none; display: block; color: inherit; }
+.widget-card .w-label { font-size: 11px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 4px; }
+.widget-card .w-value { font-size: 20px; font-weight: 700; color: var(--text); }
+.widget-card .w-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.section-header { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 20px 6px; }
+.section-header h2 { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.section-header span { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 8px; padding: 4px 16px 16px; }
+.icon-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+.icon-circle { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.12s; }
+.icon-circle:active { transform: scale(0.88); }
+.icon-label { font-size: 11px; color: var(--label); font-weight: 500; text-align: center; max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Icon gradients */
+.i-mastodon   { background: linear-gradient(145deg, #6364ff, #563acc); }
+.i-dtube      { background: linear-gradient(145deg, #ff0000, #cc0000); }
+.i-dada       { background: linear-gradient(145deg, #00d2ff, #3a7bd5); }
+.i-hermes     { background: linear-gradient(145deg, #ff6b35, #ff8c42, #ff6b35); }
+.i-live       { background: linear-gradient(145deg, #ff2d55, #ff3b30); }
+.i-shorts     { background: linear-gradient(145deg, #000, #ff0050, #00f2ea); }
+.i-pay        { background: linear-gradient(145deg, #34c759, #30b350); }
+.i-universe   { background: linear-gradient(145deg, #f093fb, #f5576c, #f093fb); }
+.i-shopping   { background: linear-gradient(145deg, #ff9500, #ff9f0a); }
+.i-tv         { background: linear-gradient(145deg, #48484a, #3a3a3c); }
+.i-dalink     { background: linear-gradient(145deg, #007aff, #0051d5); }
+.i-bot        { background: linear-gradient(145deg, #af52de, #5856d6); }
+.i-apps       { background: linear-gradient(145deg, #5ac8fa, #007aff); }
+.i-puter      { background: linear-gradient(145deg, #8e8e93, #636366); }
+.i-phone      { background: linear-gradient(145deg, #34c759, #28a745); }
+.i-mail       { background: linear-gradient(145deg, #007aff, #0051d5); }
+.i-music      { background: linear-gradient(145deg, #ff2d55, #ff3b30); }
+.i-photos     { background: linear-gradient(145deg, #ff9f0a, #ffcc02); }
+.i-safari     { background: linear-gradient(145deg, #007aff, #00a2ff); }
+.i-settings   { background: linear-gradient(145deg, #8e8e93, #636366); }
+.i-weather    { background: linear-gradient(145deg, #007aff, #00d2ff); }
+.i-map        { background: linear-gradient(145deg, #34c759, #00a74f); }
+.i-bizhub     { background: linear-gradient(145deg, #667eea, #764ba2); }
+/* Dock */
+.dock { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; padding: 12px 28px; background: var(--glass-heavy); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border: 1px solid var(--glass-border); border-radius: 30px; box-shadow: 0 4px 30px rgba(0,0,0,0.06); z-index: 20; }
+.dock-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: transform 0.12s; }
+.dock-icon:active { transform: scale(0.88); }
+.home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 136px; height: 5px; background: rgba(0,0,0,0.2); border-radius: 3px; z-index: 30; }
+.scroll-content { padding-bottom: 100px; }
+</style>
+</head>
+<body>
+<div class="iphone-frame">
+  <div class="screen">
+    <div class="dynamic-island"></div>
+    <div class="status-bar">
+      <span class="time" id="statusTime">9:41</span>
+      <div class="status-icons">
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="none"><rect x="0.5" y="2.5" width="14" height="7" rx="1.5" stroke="currentColor" stroke-opacity="0.8"/><rect x="16" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" fill-opacity="0.5"/><rect x="2.5" y="4.5" width="10" height="3" rx="1" fill="currentColor" fill-opacity="0.8"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 1H15C15.5523 1 16 1.44772 16 2V10C16 10.5523 15.5523 11 15 11H1C0.447715 11 0 10.5523 0 10V5" stroke="currentColor" stroke-opacity="0.8" stroke-width="1.2"/><circle cx="4" cy="7" r="3" fill="currentColor" fill-opacity="0.8"/></svg>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="clock-area">
+        <div class="time-display" id="clockDisplay">9:41</div>
+        <div class="date-display" id="dateDisplay">2025년 1월 15일 수요일</div>
+      </div>
+      <div class="search-wrap">
+        <a class="search-bar" href="/biz">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>업소 검색</span>
+        </a>
+      </div>
+      <div class="widgets">
+        <a class="widget-card" href="/biz"><div class="w-label">📈 KBIZ</div><div class="w-value">—</div><div class="w-sub">다낭 업소</div></a>
+        <div class="widget-card"><div class="w-label">🌤️ 날씨</div><div class="w-value">28°</div><div class="w-sub">다낭 · 맑음</div></div>
+      </div>
+      <div class="section-header"><h2>서비스</h2><span>추천</span></div>
+      <div class="icon-grid">
+        <a class="icon-item" href="#"><div class="icon-circle i-mastodon">M</div><span class="icon-label">Mastodon</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-dtube">▶</div><span class="icon-label">DTube</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-dada">D</div><span class="icon-label">DADA</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-hermes">H</div><span class="icon-label">Hermes</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-live">🔴</div><span class="icon-label">Live</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-shorts">▶</div><span class="icon-label">Shorts</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-pay">₩</div><span class="icon-label">Pay</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-universe">U</div><span class="icon-label">Universe</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-shopping">🛍</div><span class="icon-label">쇼핑</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-tv">📺</div><span class="icon-label">TV</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-dalink">DL</div><span class="icon-label">DALink</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-bot">🤖</div><span class="icon-label">Bot</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-apps">📱</div><span class="icon-label">Apps</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-puter">P</div><span class="icon-label">Puter</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-phone">📞</div><span class="icon-label">전화</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-mail">✉</div><span class="icon-label">메일</span></a>
+      </div>
+      <div class="section-header"><h2>즐겨찾기</h2><span>4개</span></div>
+      <div class="icon-grid">
+        <a class="icon-item" href="#"><div class="icon-circle i-safari">🌐</div><span class="icon-label">Safari</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-music">🎵</div><span class="icon-label">음악</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-photos">🖼</div><span class="icon-label">사진</span></a>
+        <a class="icon-item" href="#"><div class="icon-circle i-weather">☀️</div><span class="icon-label">날씨</span></a>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="dock-icon i-mastodon" style="font-size:20px;font-weight:700">M</div>
+      <div class="dock-icon i-phone" style="font-size:22px">📞</div>
+      <div class="dock-icon i-safari" style="font-size:20px">🌐</div>
+      <div class="dock-icon i-music" style="font-size:20px">🎵</div>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(function(){function u(){var n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),t=h+':'+m;var e=document.getElementById('clockDisplay'),s=document.getElementById('statusTime');if(e)e.textContent=t;if(s)s.textContent=t;var d=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'],y=n.getFullYear(),mo=n.getMonth()+1,da=n.getDate(),day=d[n.getDay()],de=document.getElementById('dateDisplay');if(de)de.textContent=y+'년 '+mo+'월 '+da+'일 '+day;}u();setInterval(u,30000);})();
+</script>
+</body>
+</html>

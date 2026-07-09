@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KBIZ Hub — iOS 홈화면</title>
+<style>
+:root {
+  --bg-1: #fef01b; --bg-2: #f9d423; --bg-3: #ffe082; --bg-4: #fff8e1;
+  --text: #3e2723; --text-dim: #5d4037; --text-muted: #8d6e63; --label: #4e342e;
+  --glass: rgba(255,255,255,0.6);
+  --glass-heavy: rgba(255,255,255,0.8);
+  --glass-border: rgba(255,255,255,0.7);
+}
+* { margin:0;padding:0;box-sizing:border-box; }
+html,body {
+  width:100%;min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:linear-gradient(180deg,var(--bg-1),var(--bg-2) 40%,var(--bg-3) 70%,var(--bg-4));
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+.iphone-frame {
+  width:390px;max-width:100%;height:844px;max-height:100vh;
+  background:transparent;border-radius:56px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 3px #1c1c1e,0 0 0 6px #3a3a3c,0 20px 60px rgba(0,0,0,0.3),0 0 0 1px rgba(255,255,255,0.1) inset;
+  flex-shrink:0;
+}
+@media(max-width:420px){body{padding:0}.iphone-frame{width:100%;height:100vh;border-radius:0;box-shadow:none}}
+.screen {
+  width:100%;height:100%;
+  background:linear-gradient(180deg,var(--bg-1),var(--bg-2) 40%,var(--bg-3) 70%,var(--bg-4));
+  position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.dynamic-island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#000;border-radius:20px;z-index:50}
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:16px 32px 0;height:56px;color:var(--text);font-weight:600;font-size:15px;position:relative;z-index:40}
+.clock-area{text-align:center;padding:40px 0 8px}
+.clock-area .time-display{font-size:72px;font-weight:200;letter-spacing:-3px;color:var(--text);line-height:1}
+.clock-area .date-display{font-size:16px;color:var(--text-dim);font-weight:500;margin-top:2px}
+.search-wrap{padding:12px 20px 6px}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:14px;padding:12px 16px;cursor:pointer;text-decoration:none;color:inherit}
+.search-bar span{font-size:17px;color:var(--text-muted);font-weight:400}
+.widgets{padding:4px 16px 12px;display:flex;gap:10px}
+.widget-card{flex:1;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);border-radius:16px;padding:14px;cursor:pointer;text-decoration:none;display:block;color:inherit}
+.widget-card .w-label{font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;margin-bottom:4px}
+.widget-card .w-value{font-size:20px;font-weight:700;color:var(--text)}
+.widget-card .w-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.section-header{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 6px}
+.section-header h2{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.section-header span{font-size:14px;color:var(--text-muted);font-weight:500}
+.icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:4px 16px 16px}
+.icon-item{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none}
+.icon-circle{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.3);transition:transform .12s}
+.icon-circle:active{transform:scale(.88)}
+.icon-label{font-size:11px;color:var(--label);font-weight:500;text-align:center;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Icon gradients — add more as needed */
+.i-mastodon{background:linear-gradient(145deg,#6364ff,#563acc)}
+.i-dtube{background:linear-gradient(145deg,#ff0000,#cc0000)}
+.i-dada{background:linear-gradient(145deg,#00d2ff,#3a7bd5)}
+.i-hermes{background:linear-gradient(145deg,#ff6b35,#ff8c42,#ff6b35)}
+.i-live{background:linear-gradient(145deg,#ff2d55,#ff3b30)}
+.i-shorts{background:linear-gradient(145deg,#000,#ff0050,#00f2ea)}
+.i-pay{background:linear-gradient(145deg,#34c759,#30b350)}
+.i-universe{background:linear-gradient(145deg,#f093fb,#f5576c,#f093fb)}
+.i-shopping{background:linear-gradient(145deg,#ff9500,#ff9f0a)}
+.i-tv{background:linear-gradient(145deg,#48484a,#3a3a3c)}
+.i-dalink{background:linear-gradient(145deg,#007aff,#0051d5)}
+.i-bot{background:linear-gradient(145deg,#af52de,#5856d6)}
+.i-apps{background:linear-gradient(145deg,#5ac8fa,#007aff)}
+.i-puter{background:linear-gradient(145deg,#8e8e93,#636366)}
+.i-bizhub{background:linear-gradient(145deg,#667eea,#764ba2)}
+.dock{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:14px;padding:12px 28px;background:var(--glass-heavy);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--glass-border);border-radius:30px;box-shadow:0 4px 30px rgba(0,0,0,.06);z-index:20}
+.dock-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.15);transition:transform .12s}
+.dock-icon:active{transform:scale(.88)}
+.home-indicator{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;background:rgba(0,0,0,0.2);border-radius:3px;z-index:30}
+.scroll-content{padding-bottom:100px}
+</style>
+</head>
+<body>
+<div class="iphone-frame">
+  <div class="screen">
+    <div class="dynamic-island"></div>
+    <div class="status-bar">
+      <span id="statusTime">9:41</span>
+      <div><!-- signal/battery SVG icons --></div>
+    </div>
+    <div class="scroll-content">
+      <div class="clock-area">
+        <div class="time-display" id="clockDisplay">9:41</div>
+        <div class="date-display" id="dateDisplay">2025. 1. 15.</div>
+      </div>
+      <div class="search-wrap">
+        <a class="search-bar" href="/biz"><span>업소 검색</span></a>
+      </div>
+      <div class="widgets">
+        <a class="widget-card" href="/biz">
+          <div class="w-label">📈 KBIZ</div>
+          <div class="w-value"><span id="bizCount">—</span></div>
+          <div class="w-sub">다낭 업소</div>
+        </a>
+        <div class="widget-card">
+          <div class="w-label">🌤️ 날씨</div>
+          <div class="w-value">28°</div>
+          <div class="w-sub">다낭 · 맑음</div>
+        </div>
+      </div>
+      <div class="section-header"><h2>서비스</h2><span>추천</span></div>
+      <div class="icon-grid" id="serviceGrid">
+        <!-- 16 icons — populated by JS or hardcoded -->
+      </div>
+      <div class="section-header"><h2>즐겨찾기</h2><span>4개</span></div>
+      <div class="icon-grid" id="favGrid">
+        <!-- 4 favorites -->
+      </div>
+    </div>
+    <div class="dock">
+      <a href="https://privseai.com" class="dock-icon i-mastodon" style="font-size:20px;font-weight:700">M</a>
+      <a href="https://chat.privseai.com" class="dock-icon i-phone" style="font-size:22px">📞</a>
+      <a href="/biz" class="dock-icon i-bizhub" style="font-size:20px">📋</a>
+      <a href="https://nspotv1.com/tv" class="dock-icon i-tv" style="font-size:18px">📺</a>
+    </div>
+    <div class="home-indicator"></div>
+  </div>
+</div>
+<script>
+(function(){
+  function u(){
+    var n=new Date(),h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),t=h+':'+m;
+    ['clockDisplay','statusTime'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)el.textContent=t;
+    });
+    var d=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+    var de=document.getElementById('dateDisplay');
+    if(de)de.textContent=n.getFullYear()+'년 '+(n.getMonth()+1)+'월 '+n.getDate()+'일 '+d[n.getDay()];
+  }
+  u();setInterval(u,30000);
+  // Load biz count
+  var x=new XMLHttpRequest();
+  x.open('GET','/data.json',true);
+  x.onload=function(){if(x.status===200){try{document.getElementById('bizCount').textContent=JSON.parse(x.responseText).length.toLocaleString()}catch(e){}}};
+  x.send();
+})();
+</script>
+</body>
+</html>

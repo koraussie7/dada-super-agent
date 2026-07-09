@@ -1,0 +1,18 @@
+Same as content of references/design-1-iphone-homescreen.html in the now-deleted skill.
+Full iOS home screen HTML — iPhone frame (390×844), Dynamic Island, status bar, 72px clock, glassmorphism search bar, KBIZ/weather widgets, 4-column icon grid with menu-1 gradients, bottom dock, home indicator.
+
+Key elements:
+- .iphone-frame: 390×844, border-radius 56px, dark bezel box-shadow
+- .dynamic-island: 126×36px, #000, border-radius 20px, z-index 50
+- .status-bar: 56px, time left, signal/wifi SVG icons right
+- .clock-area: 72px / font-weight 200 / -3px letter-spacing
+- .search-bar: glassmorphism, 14px radius, blur(20px), links to /biz
+- .widgets: 2 flex cards (KBIZ count + weather)
+- .section-header: "서비스" / "즐겨찾기" with count badge
+- .icon-grid: 4 columns, 64×64px icons, 16px radius, 0 4px 12px rgba(0,0,0,0.3)
+- .dock: absolute bottom 24px, glass-heavy, blur(30px), 30px radius, 4 icons (52×52px)
+- .home-indicator: 136×5px, absolute bottom 8px
+- Responsive: @media (max-width:420px) removes frame, full screen
+- JS: real-time clock (30s interval), updates status bar + clock display
+- All 21 icon classes from menu-1 (i-mastodon through i-map) with exact 145deg gradients
+- Icon labels: 11px / 500 weight / #4e342e, max-width 68px, text-overflow ellipsis

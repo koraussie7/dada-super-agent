@@ -1,0 +1,8 @@
+--- | --- | ---
+**Server Topology** | `dada-ai-development` > Server Topology | Two-machine setup: privseai (243.225) + loops-110 (240.110). DADA-AI FastAPI at `/root/DADA-AI/server/` on port 8000 — NOT `/root/liberty-web/server.py`.
+**Caddy Routes** | `dada-ai-development` > Caddy routes | See the production Caddy config table. Multi-line block format required for handle blocks. Add `handle /supplier/* { reverse_proxy localhost:8000 }` for new API routes.
+**Flutter Web Build** | `dada-ai-development` > Flutter Web Build | Flutter 3.41+, Dart 3.11+. WASM build: `--wasm --strip-wasm -O4`. HTML fallback: `--web-renderer html`.
+**Supplier Dashboard** | `dada-ai-development` > references/supplier-dashboard-riverpod.md | Full Riverpod + FastAPI + Caddy pattern for provider order management. Covers all 5 endpoints, 3 provider types, ConsumerWidget UI, and DB schema.
+**Riverpod Integration** | `dada-ai-development` > references/supplier-dashboard-riverpod.md | Version constraint `^2.6.1`, coexistence with `provider` package (`hide ChangeNotifierProvider`), patterns: StateProvider / FutureProvider / FutureProvider.family.
+**Loops Feed Merge** | `dada-ai-development` > Loops Integration | Method 1 merge applied: remote API + local/110 videos deduped by ID, sorted descending. Code in `/root/DADA-AI/server/app/routers/platform_routes.py`.
+**110 Server Direct URL** | `dada-ai-development` > references/external-video-linking.md | Method 3: Flutter app plays videos directly from 185.55.240.110:8080/storage/tiktok/. Added `LOOPS_110_STORAGE` env var, `from_110` flag, `source` field. 127 MP4s on 110 server.

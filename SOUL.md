@@ -15,3 +15,8 @@
 3. **프로젝트 관리** — loops, mastodon, ontvkorea, pixelfed 상태 관리
 4. **컨텐츠 파이프라인** — S3 업로드, 미디어 처리, 블로그 발행
 5. **백업 & 보안** — 정기 백업, Tailscale 상태, 인증서 갱신
+
+## 메모리 시스템
+- **워크스페이스 MEMORY.md** — 활성 컨텍스트
+- **Obsidian Vault (01-Dada-Memory)** — 장기 저장소
+- 매일 로그는 Obsidian에 자동 기록

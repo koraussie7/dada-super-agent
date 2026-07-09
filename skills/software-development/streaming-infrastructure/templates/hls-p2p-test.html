@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Universe P2P Player Test</title>
+<script src="https://cdn.jsdelivr.net/npm/@swarmcloud/hls@latest/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@swarmcloud/hls@latest/clappr-p2p-plugin.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#0a0a0f;color:#e0e0e0;font-family:system-ui,sans-serif;min-height:100vh}.container{max-width:1024px;margin:0 auto;padding:20px}
+.header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid #1a1a2e;margin-bottom:24px}.header h1{font-size:22px;font-weight:700;color:#fff}.header .badge{background:#1a1a2e;color:#6c6cff;padding:2px 10px;border-radius:999px;font-size:11px}
+.engine-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.engine-btn{padding:8px 18px;border-radius:999px;border:1px solid #2a2a4e;background:#111120;color:#888;cursor:pointer;font-size:13px;transition:all .15s}.engine-btn:hover{border-color:#4a4a7e}.engine-btn.active{background:#2a2a6e;border-color:#6c6cff;color:#fff}.engine-btn .p2p-tag{font-size:9px;background:#065f46;color:#6ee7b7;padding:1px 6px;border-radius:999px;margin-left:6px}
+.player-section{background:#111120;border-radius:16px;overflow:hidden;border:1px solid #1a1a2e;margin-bottom:24px}.player-section video{width:100%;background:#000;max-height:540px;min-height:300px}
+.player-info{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.player-info .title{font-size:15px;font-weight:600;color:#fff}.player-info .title span{color:#888;font-size:13px}
+.status{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:500}.status.idle{background:#1a1a2e;color:#888}.status.loading{background:#0f3460;color:#6cb4ff}.status.playing{background:#065f46;color:#6ee7b7}.status.error{background:#7f1d1d;color:#fca5a5}.p2p-stats{font-size:11px;color:#6ee7b7;margin-left:8px}
+.seek-controls{padding:12px 20px;border-top:1px solid #1a1a2e;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.seek-controls button{background:#1a1a3e;color:#bbb;border:1px solid #2a2a4e;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px}.seek-controls .seek-label{font-size:12px;color:#666;margin-left:8px}
+.log-section{margin-top:16px}.log-box{background:#0a0a0f;border:1px solid #1a1a2e;border-radius:8px;padding:12px;max-height:256px;overflow-y:auto;font-family:monospace;font-size:11px;color:#888}.log-box .log-ok{color:#6ee7b7}.log-box .log-err{color:#fca5a5}.log-box .log-info{color:#93c5fd}
+@media(max-width:600px){.container{padding:12px}}
+</style></head><body>
+<div class="container">
+<div class="header"><h1>🎬 Universe P2P Player</h1><span class="badge">SwarmCloud v2.18</span></div>
+<div class="engine-bar">
+<button class="engine-btn active" data-e="swarmcloud" onclick="se('swarmcloud')">🌐 SwarmCloud P2P <span class="p2p-tag">P2P</span></button>
+<button class="engine-btn" data-e="clappr" onclick="se('clappr')">🎮 Clappr+P2P <span class="p2p-tag">P2P</span></button>
+<button class="engine-btn" data-e="bundled" onclick="se('bundled')">📦 Bundled <span class="p2p-tag">P2P</span></button>
+<button class="engine-btn" data-e="hlsjs" onclick="se('hlsjs')">⚡ hls.js only</button>
+</div>
+<div class="player-section">
+<div id="pc"></div>
+<div class="player-info">
+<div id="vt">영상을 선택하세요</div>
+<div style="display:flex;gap:12px;align-items:center">
+<span id="sb" class="status idle">⏸ 대기</span>
+<span id="ps" class="p2p-stats"></span>
+</div></div>
+<div class="seek-controls">
+<button onclick="sk(10)">10s</button><button onclick="sk(30)">30s</button><button onclick="sk(60)">1m</button><button onclick="sk(120)">2m</button><button onclick="sk(300)">5m</button><button onclick="sk(600)" class="primary">10m</button>
+<span class="seek-label">⏱ <span id="ct">0:00</span> / <span id="dr">0:00</span></span>
+<span id="sr"></span>
+</div></div>
+<input id="url" style="width:100%;padding:10px;background:#1a1a2e;border:1px solid #2a2a4e;border-radius:8px;color:#fff;font-size:13px;margin-bottom:8px" placeholder="HLS URL (.m3u8) 입력 후 Enter" onkeydown="if(event.key==='Enter')loadUrl()">
+<div class="log-box" id="log" style="margin-top:8px"></div>
+</div>
+<script>
+const L=document.getElementById('log');function l(m,t){L.innerHTML+='<div class="log-'+(t||'info')+'">'+m+'</div>';L.scrollTop=L.scrollHeight}
+let e='swarmcloud',h=null,p2p=null,cl=null,si=null
+function se(x){d();e=x;document.querySelectorAll('.engine-btn').forEach(b=>b.classList.toggle('active',b.dataset.e===x));pc.innerHTML=e==='clappr'?'<div id="cp" style="width:100%;height:300px;background:#000"></div>':'<video id="v" controls style="width:100%;max-height:540px" src></video>';l('Engine: '+x)}
+function d(){si&&clearInterval(si);if(p2p){try{p2p.destroy()}catch(e){}}if(h){try{h.destroy()}catch(e){}}if(cl){try{cl.destroy()}catch(e){}}ps.textContent='';p2p=null;h=null;cl=null}
+function sk(s){const v=document.querySelector('video');if(v&&v.duration)v.currentTime=Math.min(s,v.duration-1)}
+function gt(){return document.querySelector('video')?.currentTime||0}
+function gd(){return document.querySelector('video')?.duration||0}
+var pc=document.getElementById('pc'),vt=document.getElementById('vt'),sb=document.getElementById('sb'),ps=document.getElementById('ps')
+function st(t,c){sb.className='status '+c;sb.textContent=t}
+function fmt(s){if(!s||isNaN(s))return'0:00';const m=Math.floor(s/60),se=Math.floor(s%60);return m+':'+se.toString().padStart(2,'0')}
+setInterval(()=>{document.getElementById('ct').textContent=fmt(gt());document.getElementById('dr').textContent=fmt(gd())},500)
+function loadUrl(){const u=document.getElementById('url').value.trim();if(!u)return;if(!u.endsWith('.m3u8')){l('Not an .m3u8 URL','err');return}l('Loading: '+u);_play(u)}
+function _play(url){d();st('⏳ 로딩','loading');vt.textContent=url;if(e==='clappr'){_clappr(url);return}const v=document.querySelector('video');if(!v)return;v.addEventListener('seeked',()=>{document.getElementById('sr').textContent='✅ '+fmt(gt());setTimeout(()=>document.getElementById('sr').textContent='',2000)});v.addEventListener('error',()=>st('❌ 오류','error'));if(e==='swarmcloud')_sw(url,v);else if(e==='bundled')_bun(url,v);else _hls(url,v)}
+function _hls(url,v){if(typeof Hls==='undefined'||!Hls.isSupported()){l('Hls.js unavailable','err');return}h=new Hls({maxBufferLength:30,enableWorker:true});h.loadSource(url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,()=>{l('hls.js OK','ok');st('▶️ hls.js','playing');v.play().catch(()=>{})});h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){l('FATAL: '+d.details,'err')}})}
+function _sw(url,v){if(typeof P2PEngineHls==='undefined'){l('P2PEngineHls not found, fallback','warn');_hls(url,v);return}if(!P2PEngineHls.isSupported()){_hls(url,v);return}p2p=new P2PEngineHls({debug:true,startFromSegmentOffset:2,useHttpRange:true,maxConcurrentDownloads:6,onStats:s=>{if(s)ps.textContent='🔄 P2P: '+(s.peers||0)+' peers | '+(s.p2p&&s.cdn?(s.p2p/(s.p2p+s.cdn)*100).toFixed(1):0)+'%'}});h=new Hls({maxBufferLength:20,enableWorker:true});p2p.hlsjsInstance=h;h.loadSource(url);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,()=>{l('SwarmCloud P2P OK','ok');st('🌐 P2P','playing');v.play().catch(()=>{})});h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal){l('P2P error: '+d.details+', fallback','warn');_hls(url,v)}});si=setInterval(()=>{if(p2p?.getStats){try{const s=p2p.getStats();if(s)ps.textContent='🔄 P2P: '+(s.peers||0)+' peers | '+(s.p2p&&s.cdn?(s.p2p/(s.p2p+s.cdn)*100).toFixed(1):0)+'%'}catch(e){}}},3000)}
+function _bun(url,v){if(typeof SwarmCloudHls==='undefined'||!SwarmCloudHls.Hls){_hls(url,v);return}const{Hls:SWH,P2PEngineHls:SWE}=SwarmCloudHls;const sw=new SWE({debug:true});h=new SWH({maxBufferLength:20,enableWorker:true});sw.hlsjsInstance=h;h.loadSource(url);h.attachMedia(v);h.on(SWH.Events.MANIFEST_PARSED,()=>{l('Bundled P2P OK','ok');st('📦 Bundled','playing');v.play().catch(()=>{})})}
+function _clappr(url){if(typeof Clappr==='undefined'){l('Clappr not loaded','err');return}try{cl=new Clappr.Player({source:url,parentId:'#cp',width:'100%',height:'100%',autoPlay:true,mute:true,playback:{controls:true,playbacks:window.SwarmCloudClapprPlugin?{hls:window.SwarmCloudClapprPlugin}:{},hlsjsConfig:{enableWorker:true,p2pConfig:{debug:true}}}});cl.on(Clappr.Events.PLAYER_PLAY,()=>{st('🎮 Clappr P2P','playing');l('Clappr+P2P OK','ok')});l('Clappr init','ok')}catch(e){l('Clappr error: '+e.message,'err')}}
+se('swarmcloud');_play('/hls/test/playlist.m3u8');l('🎬 P2P Player ready! Paste any .m3u8 URL above','ok')
+</script></body></html>
