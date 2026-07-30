@@ -1,0 +1,26 @@
+{
+  "apps": [
+    {
+      "name": "uae",
+      "script": "./uae/server.js",
+      "env": {
+        "UAE_PORT": "3001"
+      },
+      "watch": false,
+      "max_memory_restart": "500M"
+    },
+    {
+      "name": "9router",
+      "script": "9router",
+      "args": ["start", "--port", "20128"],
+      "env": {},
+      "watch": false
+    },
+    {
+      "name": "omniroute",
+      "script": "omniroute",
+      "args": ["start", "--port", "20129"],
+      "watch": false
+    }
+  ]
+}
