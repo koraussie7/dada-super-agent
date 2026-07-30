@@ -25,11 +25,11 @@ const CONFIG = {
   routers: {
     router9: { url: process.env.ROUTER9_URL || 'http://localhost:20128', enabled: false },
     omniroute: { url: process.env.OMNIROUTE_URL || 'http://localhost:20129', enabled: false },
-    opencode: { url: 'https://api.opencode.ai/v1', enabled: true, model: 'free' },
+    opencode: { url: process.env.OPENCODE_URL || 'http://localhost:8643', enabled: true, model: 'deepseek-v4-flash' },
   },
   
   // UAE Server
-  uaeServer: process.env.UAE_SERVER_URL || 'http://localhost:3001',
+  uaeServer: process.env.UAE_SERVER_URL || 'http://localhost:1818',
   
   // n8n
   n8n: { url: process.env.N8N_URL || 'http://localhost:5678' },
@@ -38,7 +38,7 @@ const CONFIG = {
   obsidianPath: path.join(__dirname, '..', '..', 'memory', 'obsidian', 'docs'),
   
   // Defaults
-  defaultModel: process.env.DEFAULT_MODEL || 'opencode-free',
+  defaultModel: process.env.DEFAULT_MODEL || 'deepseek-v4-flash',
   maxHistory: 50,
 };
 
