@@ -8,7 +8,7 @@
  * 🇰🇷 UAE 통합 AI 에이전트 — 텔레그램 인터페이스
  */
 
-require('dotenv').config();
+require('dotenv').config({ path: __dirname + '/.env' });
 const TelegramBot = require('node-telegram-bot-api');
 const axios = require('axios');
 const path = require('path');
