@@ -1,0 +1,23 @@
+{
+  "apps": [
+    {
+      "name": "uae-bot",
+      "script": "apps/telegram-bot/bot.js",
+      "cwd": "/root/dada-super-agent",
+      "env": {
+        "NODE_ENV": "production",
+        "TELEGRAM_BOT_TOKEN": "",
+        "ROUTER9_URL": "http://localhost:20128",
+        "OMNIROUTE_URL": "http://localhost:20129",
+        "UAE_SERVER_URL": "http://localhost:3001",
+        "N8N_URL": "http://localhost:5678",
+        "DEFAULT_MODEL": "opencode-free"
+      },
+      "error_file": "/root/.pm2/logs/uae-bot-error.log",
+      "out_file": "/root/.pm2/logs/uae-bot-out.log",
+      "max_memory_restart": "200M",
+      "autorestart": true,
+      "watch": false
+    }
+  ]
+}

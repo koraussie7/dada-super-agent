@@ -1,0 +1,23 @@
+{
+  "name": "uae-telegram-bot",
+  "version": "1.0.0",
+  "description": "UAE (Unlimited AI Endpoint) — Telegram AI Agent",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "dev": "node bot.js"
+  },
+  "dependencies": {
+    "node-telegram-bot-api": "^0.66.0",
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.0",
+    "9router": "^0.5.45",
+    "omni_router": "^3.8.49"
+  },
+  "uae": {
+    "version": "1.0.0",
+    "name": "UAE Telegram Agent",
+    "description": "Unlimited AI Endpoint — AI Agent via Telegram",
+    "routers": ["9router", "omniroute", "opencode-free"]
+  }
+}
