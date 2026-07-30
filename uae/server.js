@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-const PORT = process.env.UAE_PORT || 3002;
+const PORT = process.env.UAE_PORT || 1818;
 const ROUTER_PORT = process.env.UAE_ROUTER_PORT || 20128;
 
 app.use(cors());
