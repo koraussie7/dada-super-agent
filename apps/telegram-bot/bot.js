@@ -62,7 +62,7 @@ async function routeToAI(prompt, history, model) {
     const res = await axios.post(`${CONFIG.routers.hermes.url}/ai/chat`, {
       model: model || CONFIG.routers.hermes.model,
       messages: msgs,
-    }, { timeout: 25000 });
+    }, { timeout: 60000 });
     const c = res.data?.choices?.[0]?.message?.content || res.data?.message?.content || '';
     if (c) return { provider: 'hermes', data: c };
   } catch (e) {
@@ -81,7 +81,7 @@ async function routeToAI(prompt, history, model) {
         ...msgs
       ],
       max_tokens: 2000,
-    }, { timeout: 30000 });
+    }, { timeout: 60000 });
     const c = res.data?.choices?.[0]?.message?.content || '';
     if (c) return { provider: 'gateway', data: c };
   } catch (e) {
