@@ -1,7 +1,27 @@
 .env
 *.log
-config/hermes/config.yaml
+*.pid
 node_modules/
 __pycache__/
 *.pyc
 .venv/
+config/hermes/config.yaml
+
+# Flutter
+apps/flutter/.dart_tool/
+apps/flutter/build/
+apps/flutter/.packages
+apps/flutter/.pub/
+apps/agent-mesh/rust-p2p/dada-ai/flutter_app/.dart_tool/
+apps/agent-mesh/rust-p2p/dada-ai/flutter_app/build/
+
+# Rust
+apps/agent-mesh/rust-p2p/dada-ai/target/
+apps/agent-mesh/rust-p2p/target/
+apps/flutter/rust/target/
+
+# n8n data
+automations/n8n/data/
+
+# Obsidian sync artifacts
+memory/obsidian/.sync-cache/

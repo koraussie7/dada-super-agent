@@ -1,0 +1,80 @@
+{
+  "name": "UAE-n8n",
+  "version": "1.0.0",
+  "description": "UAE Unified AI Endpoint — n8n Automation Integration",
+  "main": "",
+  "scripts": {
+    "n8n:start": "n8n start",
+    "n8n:docker": "docker-compose -f automations/n8n/docker-compose.yml up -d",
+    "sync:obsidian": "bash memory/obsidian/sync.sh"
+  },
+  "n8n": {
+    "config": {
+      "port": 5678,
+      "protocol": "http",
+      "host": "0.0.0.0"
+    },
+    "credentials": {
+      "opencode": {
+        "name": "OpenCode AI",
+        "type": "apiKey",
+        "url": "https://api.opencode.ai/v1"
+      },
+      "telegram": {
+        "name": "Telegram Bot",
+        "type": "botToken"
+      },
+      "openclaw": {
+        "name": "OpenClaw Agent",
+        "type": "webhook",
+        "url": "http://localhost:3001/api/uae"
+      }
+    }
+  },
+  "workflows": [
+    {
+      "id": "uae-ai-router",
+      "name": "UAE AI Router - 9Router + OmniRoute",
+      "trigger": "webhook",
+      "steps": [
+        "Receive prompt via webhook",
+        "Route to 9Router (Tier 1)",
+        "Fallback to OmniRoute (Tier 2)",
+        "Fallback to OpenCode Free (Tier 3)",
+        "Return response"
+      ]
+    },
+    {
+      "id": "uae-obsidian-sync",
+      "name": "UAE Obsidian Sync",
+      "trigger": "cron (daily 06:00)",
+      "steps": [
+        "Pull latest UAE docs from Obsidian vault",
+        "Copy to repo memory/obsidian/",
+        "Git commit & push",
+        "IPFS backup of new docs"
+      ]
+    },
+    {
+      "id": "uae-loops-backup",
+      "name": "Loops → IPFS Backup",
+      "trigger": "cron (hourly)",
+      "steps": [
+        "Check Loops new videos",
+        "Upload to IPFS",
+        "Update IPFS index",
+        "Notify if failed"
+      ]
+    },
+    {
+      "id": "uae-referral-check",
+      "name": "OpenCode Referral Tracker",
+      "trigger": "cron (weekly)",
+      "steps": [
+        "Check referral counts via OpenCode API",
+        "Update user subscription tiers",
+        "Send summary to Telegram"
+      ]
+    }
+  ]
+}
