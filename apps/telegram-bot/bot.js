@@ -21,11 +21,12 @@ const CONFIG = {
   // Telegram
   token: process.env.TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN_HERE',
   
-  // AI Routing
+  // AI Routing — Hermes 우선
   routers: {
+    hermes: { url: process.env.HERMES_URL || 'http://127.0.0.1:8001', enabled: true, model: 'deepseek-v4-flash' },
     router9: { url: process.env.ROUTER9_URL || 'http://localhost:20128', enabled: false },
     omniroute: { url: process.env.OMNIROUTE_URL || 'http://localhost:20129', enabled: false },
-    opencode: { url: process.env.OPENCODE_URL || 'http://localhost:8643', enabled: true, model: 'deepseek-v4-flash' },
+    opencode: { url: process.env.OPENCODE_URL || 'http://localhost:8643', enabled: false, model: 'deepseek-v4-flash' },
   },
   
   // UAE Server
@@ -111,8 +112,52 @@ You have full access to the UAE unified repository knowledge base.
 async function routeToAI(prompt, history, model) {
   const errors = [];
   
-  // Tier 1: 9Router (if enabled)
-  if (CONFIG.routers.router9.enabled) {
+  // Tier 1: Hermes AI (primary — DADA-AI Hermes 서버)
+  if (CONFIG.routers.hermes && CONFIG.routers.hermes.enabled) {
+    try {
+      const hermes = CONFIG.routers.hermes;
+      const res = await axios.post(`${hermes.url}/ai/chat`, {
+        model: model || hermes.model,
+        messages: [
+          ...history.slice(-6),
+          { role: 'user', content: prompt }
+        ],
+      }, { timeout: 30000 });
+      const content = res.data.choices?.[0]?.message?.content ||
+                      res.data.choices?.[0]?.message?.content ||
+                      res.data.message?.content ||
+                      res.data.response ||
+                      'No response';
+      if (content) return { provider: 'hermes', data: content };
+    } catch (e) {
+      errors.push(`Hermes: ${e.message}`);
+    }
+  }
+  
+  // Tier 2: 8643 Gateway (direct fallback)
+  if (CONFIG.routers.opencode && CONFIG.routers.opencode.enabled) {
+    try {
+      const gw = CONFIG.routers.opencode;
+      const system = getSystemPrompt();
+      const res = await axios.post(`${gw.url}/v1/chat/completions`, {
+        model: model || gw.model,
+        messages: [
+          { role: 'system', content: system },
+          ...history.slice(-6),
+          { role: 'user', content: prompt }
+        ],
+        max_tokens: 4000,
+      }, { timeout: 30000 });
+      const content = res.data.choices?.[0]?.message?.content ||
+                      res.data.message?.content || 'No response';
+      if (content) return { provider: 'gateway', data: content };
+    } catch (e) {
+      errors.push(`Gateway: ${e.message}`);
+    }
+  }
+  
+  // Tier 3: 9Router (if enabled)
+  if (CONFIG.routers.router9 && CONFIG.routers.router9.enabled) {
     try {
       const res = await axios.post(`${CONFIG.routers.router9.url}/v1/chat/completions`, {
         model: model || 'gpt-3.5-turbo',
@@ -123,37 +168,6 @@ async function routeToAI(prompt, history, model) {
     } catch (e) {
       errors.push(`9Router: ${e.message}`);
     }
-  }
-  
-  // Tier 2: OmniRoute (if enabled)
-  if (CONFIG.routers.omniroute.enabled) {
-    try {
-      const res = await axios.post(`${CONFIG.routers.omniroute.url}/v1/chat/completions`, {
-        model: model || 'gpt-3.5-turbo',
-        messages: [...history, { role: 'user', content: prompt }],
-        max_tokens: 2000,
-      }, { timeout: 15000 });
-      return { provider: 'omniroute', data: res.data.choices?.[0]?.message?.content || 'No response' };
-    } catch (e) {
-      errors.push(`OmniRoute: ${e.message}`);
-    }
-  }
-  
-  // Tier 3: OpenCode Free (always enabled, 100% free)
-  try {
-    const system = getSystemPrompt();
-    const res = await axios.post(`${CONFIG.routers.opencode.url}/v1/chat/completions`, {
-      model: CONFIG.routers.opencode.model || 'free',
-      messages: [
-        { role: 'system', content: system },
-        ...history.slice(-10),  // Last 10 messages for context
-        { role: 'user', content: prompt }
-      ],
-      max_tokens: 2000,
-    }, { timeout: 30000 });
-    return { provider: 'opencode-free', data: res.data.choices?.[0]?.message?.content || 'No response' };
-  } catch (e) {
-    errors.push(`OpenCode: ${e.message}`);
   }
   
   // All failed
