@@ -11,8 +11,7 @@
     "node-telegram-bot-api": "^0.66.0",
     "axios": "^1.7.0",
     "dotenv": "^16.4.0",
-    "9router": "^0.5.45",
-    "omniroute": "^3.8.49"
+    "9router": "^0.5.45"
   },
   "uae": {
     "version": "1.0.0",
