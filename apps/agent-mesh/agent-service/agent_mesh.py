@@ -29,7 +29,7 @@ logger = logging.getLogger("dada-agent-mesh")
 # ─── Configuration ───────────────────────────────────────────────────────────
 
 GATEWAY_URL = os.getenv("GATEWAY_URL", "http://localhost:8643")
-GATEWAY_MODEL = os.getenv("GATEWAY_MODEL", "deepseek-v4-flash")
+GATEWAY_MODEL = os.getenv("GATEWAY_MODEL", "deepseek-v4-pro")
 P2P_API_URL = os.getenv("P2P_API_URL", "http://localhost:8081")
 AGENT_SEED = os.getenv("AGENT_SEED", "dada-agent-mesh-seed")
 

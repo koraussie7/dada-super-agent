@@ -28,7 +28,7 @@ services:
     environment:
       - PORT=8000
       - GATEWAY_URL=http://host.docker.internal:8643
-      - GATEWAY_MODEL=deepseek-v4-flash
+      - GATEWAY_MODEL=deepseek-v4-pro
       - P2P_API_URL=http://p2p-node:8081
       - AGENT_SEED=dada-agent-mesh-seed
       - LOG_LEVEL=info

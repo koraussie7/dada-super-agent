@@ -1,7 +1,7 @@
 /**
  * UAE Telegram Bot — Unlimited AI Endpoint Agent
  * 
- * Brain: Hermes AI (8001) → 8643 Gateway → Local Fallback
+ * Brain: Hermes AI (8001) → 9Router (20128) → 8643 Gateway → Local Fallback
  * Memory: Obsidian vault (UAE business knowledge)
  * Automation: n8n workflow triggers
  * 
@@ -20,13 +20,14 @@ const fs = require('fs');
 const CONFIG = {
   token: process.env.TELEGRAM_BOT_TOKEN || 'YOUR_BOT_TOKEN_HERE',
   routers: {
-    hermes: { url: process.env.HERMES_URL || 'http://127.0.0.1:8001', enabled: true, model: 'deepseek-v4-flash' },
-    opencode: { url: process.env.OPENCODE_URL || 'http://localhost:8643', enabled: true, model: 'deepseek-v4-flash' },
+    hermes: { url: process.env.HERMES_URL || 'http://127.0.0.1:8001', enabled: true, model: 'deepseek-v4-pro' },
+    nineRouter: { url: process.env.NINEROUTER_URL || 'http://127.0.0.1:20128', enabled: true, model: 'zen/deepseek-v4-pro' },
+    opencode: { url: process.env.OPENCODE_URL || 'http://localhost:8643', enabled: true, model: 'deepseek-v4-pro' },
   },
   uaeServer: process.env.UAE_SERVER_URL || 'http://localhost:1818',
   n8n: { url: process.env.N8N_URL || 'http://localhost:5678' },
   obsidianPath: path.join(__dirname, '..', '..', 'memory', 'obsidian', 'docs'),
-  defaultModel: process.env.DEFAULT_MODEL || 'deepseek-v4-flash',
+  defaultModel: process.env.DEFAULT_MODEL || 'deepseek-v4-pro',
   maxHistory: 10,
 };
 
@@ -52,7 +53,7 @@ function loadKnowledge() {
 }
 
 // ==============================
-// AI Routing — Hermes → Gateway
+// AI Routing — Hermes → 9Router → Gateway
 // ==============================
 async function routeToAI(prompt, history, model) {
   const msgs = [...history.slice(-6), { role: 'user', content: prompt }];
@@ -69,7 +70,26 @@ async function routeToAI(prompt, history, model) {
     console.log('Hermes fail:', e.message);
   }
   
-  // Tier 2: 8643 Gateway
+  // Tier 2: 9Router (OpenAI-compatible gateway on 20128)
+  try {
+    const docs = loadKnowledge();
+    const sysPrompt = 'You are UAE AI Agent. Knowledge:\n' +
+      docs.map(d => `- ${d.name}: ${d.content.substring(0,300)}`).join('\n');
+    const res = await axios.post(`${CONFIG.routers.nineRouter.url}/v1/chat/completions`, {
+      model: model && !model.startsWith('zen/') ? `zen/${model}` : (model || CONFIG.routers.nineRouter.model),
+      messages: [
+        { role: 'system', content: sysPrompt },
+        ...msgs
+      ],
+      max_tokens: 2000,
+    }, { timeout: 60000 });
+    const c = res.data?.choices?.[0]?.message?.content || '';
+    if (c) return { provider: '9router', data: c };
+  } catch (e) {
+    console.log('9Router fail:', e.message);
+  }
+  
+  // Tier 3: 8643 Gateway
   try {
     const docs = loadKnowledge();
     const sysPrompt = 'You are UAE AI Agent. Knowledge:\n' +
@@ -104,6 +124,7 @@ loadKnowledge();
 console.log(`🤖 UAE Telegram Bot started`);
 console.log(`   Model: ${CONFIG.defaultModel}`);
 console.log(`   Hermes: ${CONFIG.routers.hermes.url}/ai/chat`);
+console.log(`   9Router: ${CONFIG.routers.nineRouter.url}/v1/chat/completions`);
 console.log(`   Gateway: ${CONFIG.routers.opencode.url}`);
 console.log(`   Knowledge docs: ${knowledgeCache.length}`);
 
@@ -123,6 +144,7 @@ bot.onText(/\/status/, (msg) => {
   bot.sendMessage(msg.chat.id,
     `📡 *UAE Status*\n` +
     `  Hermes AI: ✅\n` +
+    `  9Router: ✅\n` +
     `  Gateway: ✅\n` +
     `  Docs: ${knowledgeCache.length}개\n` +
     `  Model: ${CONFIG.defaultModel}`,
@@ -183,7 +205,7 @@ bot.on('message', async (msg) => {
 bot.on('callback_query', (q) => {
   bot.answerCallbackQuery(q.id);
   if (q.data === 'status') {
-    bot.sendMessage(q.message.chat.id, `📡 UAE Status\nHermes: ✅\nDocs: ${knowledgeCache.length}개`);
+    bot.sendMessage(q.message.chat.id, `📡 UAE Status\nHermes: ✅\n9Router: ✅\nDocs: ${knowledgeCache.length}개`);
   } else if (q.data === 'docs') {
     bot.sendMessage(q.message.chat.id, '📚 ' + loadKnowledge().map(d => d.name).join('\n'));
   }
